@@ -1,0 +1,237 @@
+{
+  "name": "Receipt OCR to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Upload Receipt",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Receipt",
+              "fieldType": "file",
+              "acceptFileTypes": "png, .jpg, .jpeg, .pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -400,
+        0
+      ],
+      "id": "d2987a88-ac68-418b-ac58-04f5f3d91976",
+      "name": "On form submission",
+      "webhookId": "a423bcde-6a2a-4c9d-8d2f-f408678da0b2",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.5-flash-lite"
+        },
+        "text": "You are an accounting assistant. Read this UK receipt and extract the data.\n\nReturn ONLY valid JSON, no extra text, no markdown, in this exact format:\n{\n  \"vendor\": \"string\",\n  \"date\": \"YYYY-MM-DD\",\n  \"net_amount\": number,\n  \"vat_amount\": number,\n  \"total\": number,\n  \"currency\": \"GBP\",\n  \"payment_method\": \"Card or Cash\"\n}\n\nRules:\n- Use numbers only for amounts (no £ sign).\n- If VAT is 0 or items are zero-rated, vat_amount is 0.\n- If a value is missing, use null. Do not guess.\n- Dates on UK receipts are DD/MM/YYYY.",
+        "inputType": "binary",
+        "binaryPropertyName": "Receipt",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "025ba927-f039-459c-90af-fe07c4c20655",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "EZD2CeXZCn31nWMM",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  let text = item.json.content.parts[0].text;\n  text = text.replace(/```json|```/g, '').trim();\n  return { json: JSON.parse(text) };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        0
+      ],
+      "id": "3eeebd29-e4de-44a0-a5d3-def2b5d3d446",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1d1rbYBDdb8w_2487a0r7pyrrjxf0EleKCCEQHiw-EzQ",
+          "mode": "list",
+          "cachedResultName": "Receipt Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d1rbYBDdb8w_2487a0r7pyrrjxf0EleKCCEQHiw-EzQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1d1rbYBDdb8w_2487a0r7pyrrjxf0EleKCCEQHiw-EzQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "net_amount",
+              "displayName": "net_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "vat_amount",
+              "displayName": "vat_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "payment_method",
+              "displayName": "payment_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "vendor",
+              "displayName": "vendor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        0
+      ],
+      "id": "13b9ccdd-5fbb-42e4-8a91-2ca8ab79b806",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "OET9HljpGFONbZEo",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9b7d33d7-ebc1-4aba-8d01-e404ef86928c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dc22cd830a83f4b1d09f8875a6e771d0b2a93d233705be15189c895562ef5ea1"
+  },
+  "nodeGroups": [],
+  "id": "xjSvAE4c0Ou1kqqj",
+  "tags": []
+}

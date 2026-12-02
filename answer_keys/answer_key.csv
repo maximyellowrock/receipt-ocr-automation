@@ -1,0 +1,6 @@
+file,vendor,date,net_amount,vat_amount,total,payment_method
+receipt_01_corner_cafe.png,The Corner Cafe,2026-11-14,7.46,1.49,8.95,Card
+receipt_02_greenleaf_market.png,Greenleaf Market,2026-11-16,15.94,0.00,15.94,Cash
+receipt_03_quickfuel.png,QuickFuel Station,2026-11-19,51.98,10.40,62.38,Card
+receipt_04_officepoint.png,OfficePoint Supplies,2026-11-21,56.64,11.33,67.97,Card
+receipt_05_little_kitty_pizza.png,Little Kitty Pizza,2026-11-23,24.71,4.94,29.65,Card
