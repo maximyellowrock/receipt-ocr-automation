@@ -111,6 +111,10 @@ I did not use real receipts in this repo because they contain personal data.
 
 ---
 
+## 🐧 Environment
+
+Built and tested on **Kubuntu Linux** with n8n running in a **Docker** container.
+
 ## Author
 
 **Maxim Irinov**
